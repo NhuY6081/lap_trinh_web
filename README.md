@@ -426,7 +426,241 @@ Lỗi kết nối API: Kiểm tra endpoint, cấu hình proxy_pass và luồng x
 
 Qua bài tập, em hiểu rõ hơn về cách xây dựng môi trường Linux, triển khai và quản lý dịch vụ bằng Docker Compose, cấu hình Nginx Virtual Host và Cloudflare Tunnel. Đồng thời, em nắm được quy trình xây dựng API bằng Node-RED và cách kết nối Frontend với Backend thông qua Fetch API. Em cũng rút ra kinh nghiệm về việc kiểm tra nhật ký, xử lý lỗi và sao lưu cấu hình trước khi chỉnh sửa.
 
+### bài 2
+
+* Kiểm tra lại hạ tầng bài tập 1
+
+Kiểm tra các container:
+
+<img width="1920" height="1080" alt="Ảnh chụp màn hình 2026-12-01 001941" src="https://github.com/user-attachments/assets/a7f32dc8-ee43-4d3d-9bc7-e8d87b3889e3" />
+
+* Tạo Backend API bằng Node-RED
+
+Mở Node-RED
+
+Cấu hình node HTTP In
+
+<img width="1920" height="1080" alt="Ảnh chụp màn hình 2026-12-01 002103" src="https://github.com/user-attachments/assets/51d23a7f-4266-4bf0-bead-c20bb79a4848" />
+
+Cấu hình node Function
+
+<img width="1920" height="1080" alt="Ảnh chụp màn hình 2026-12-01 002122" src="https://github.com/user-attachments/assets/c3bfaacf-eb5a-46f0-ab94-3723bb992142" />
+
+chi tiết funtion
+
+// Danh sách sinh viên mẫu
+
+let students = [
+
+	{
+      
+		name: "lan",
+       
+		mssv: "K235480106081",
+       
+		book: "Lập trình Python",
+       
+		daysLate: 3
+   
+	},
+   
+	{
+       
+		name: "hải",
+       
+		mssv: "K235480106082",
+       
+		book: "Lập trình Web",
+       
+		daysLate: 8
+  
+	},
+   
+	{
+      
+		name: "Nguyễn An",
+        
+		mssv: "K235480106083",
+        
+		book: "Cơ sở dữ liệu",
+       
+		daysLate: 0
+ 
+	},
+  
+	{
+   
+		name: "Trần Minh",
+    
+		mssv: "K235480106084",
+     
+		book: "Lập trình C++",
+      
+		daysLate: 5
+  
+	},
+  
+	{
+  
+		name: "Lê Hoa",
+     
+		mssv: "K235480106085",
+      
+		book: "Mạng máy tính",
+      
+		daysLate: 0
+   
+	}
+
+];
 
 
+// Lấy từ khóa tìm kiếm
+
+let keyword = "";
+
+
+if (msg.req && msg.req.query && msg.req.query.keyword) {
+
+	keyword = msg.req.query.keyword
+ 
+		.toLowerCase()
+     
+		.trim();
+
+}
+
+
+
+// Lọc dữ liệu
+
+let result = students.filter(function (student) {
+
+ 
+	if (keyword === "") {
+     
+		return true;
+   
+	}
+
+  
+	return (
+   
+		student.name.toLowerCase().includes(keyword) ||
+     
+		student.mssv.toLowerCase().includes(keyword)
+  
+	);
+
+});
+
+
+// Tính tiền phạt
+
+result = result.map(function (student) {
+
+    
+	let money = student.daysLate * 5000;
+
+    
+	let status = "Đúng hạn";
+
+    
+	if (student.daysLate > 0) {
+       
+		status = "Quá hạn";
+ 
+	}
+
+  
+	return {
+      
+		name: student.name,
+       
+		mssv: student.mssv,
+      
+		book: student.book,
+      
+		daysLate: student.daysLate,
+      
+		money: money,
+      
+		status: status
+   
+	};
+
+});
+
+
+// Sắp xếp người có tiền phạt cao nhất lên trước
+
+result.sort(function (a, b) {
+
+	return b.money - a.money;
+
+});
+
+
+// Tạo JSON trả về
+
+msg.headers = {
+ 
+	"Content-Type": "application/json"
+
+};
+
+
+msg.payload = {
+
+	ok: 1,
+ 
+	msg: "Lấy dữ liệu thành công",
+  
+	total: result.length,
+   
+	dssv: result
+
+};
+
+
+return msg;
+
+* Deploy Flow
+
+<img width="1920" height="1080" alt="Ảnh chụp màn hình 2026-12-01 002052" src="https://github.com/user-attachments/assets/eb3664b6-d541-4ad3-85a6-f4f391220fd6" />
+
+* Kiểm tra API bằng trình duyệt
+
+<img width="1920" height="1080" alt="Ảnh chụp màn hình 2026-12-03 160846" src="https://github.com/user-attachments/assets/1a4a863d-e1a6-4d37-8a03-6134fe722993" />
+
+* Cấu hình Nginx Reverse Proxy cho API
+
++ Đây là bước kết nối Frontend với Backend.
+
+khối location xử lý đường dẫn /api/bai2 và chỉ thị proxy_pass
+
+<img width="1920" height="1080" alt="Ảnh chụp màn hình 2026-12-01 002527" src="https://github.com/user-attachments/assets/05f119a5-56c8-4ede-bf87-50bed8e8d1b4" />
+
++ Chúng ta sẽ sử dụng tên miền: thuvien.ys.id.vn
+
+Mục tiêu:
+
++ Khi người dùng truy cập website, Nginx phục vụ giao diện thư viện.
+  
++ Khi JavaScript gọi /api/bai2, Nginx chuyển tiếp yêu cầu sang Node-RED.
+
++ Trình duyệt nhận JSON thông qua cùng một hostname HTTPS.
+
+<img width="1920" height="1080" alt="Ảnh chụp màn hình 2026-12-01 003655" src="https://github.com/user-attachments/assets/9d682a91-b53b-472a-9308-f1a52b69b8a5" />
+
+Kiểm tra hoạt động bằng Chrome Developer Tools
+
+Headers và Response JSON
+
+<img width="1920" height="1080" alt="Ảnh chụp màn hình 2026-12-01 004216" src="https://github.com/user-attachments/assets/41d03683-0bf2-46f4-8ea8-d8ee6a96f937" />
+
+Frontend sau khi tải dữ liệu
+
+<img width="1920" height="1080" alt="Ảnh chụp màn hình 2026-12-01 004106" src="https://github.com/user-attachments/assets/dacb1108-0df7-4cae-a077-867297de8064" />
 
 
