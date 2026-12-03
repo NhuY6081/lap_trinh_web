@@ -368,15 +368,13 @@ sau khi tạo 2 tuyến
 
 <img width="1920" height="1080" alt="Ảnh chụp màn hình 2026-12-01 000935" src="https://github.com/user-attachments/assets/c6fc7aed-b5e2-40f9-b174-27b6267a0db6" />
 
+note: ảnh chụp khi đã xong bài 2
+
 Kiểm tra Node-RED và phpMyAdmin
 
 + Node-RED
 
 http://localhost:1880
-
-<img width="1920" height="1080" alt="Ảnh chụp màn hình 2026-12-01 000935" src="https://github.com/user-attachments/assets/97af3e63-ffa0-4a7e-8024-1bf013197a9c" />
-
-note: ảnh chụp khi đã xong bài 2
 
 Chạy web:
 
