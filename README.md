@@ -390,7 +390,7 @@ Website thứ hai qua domain thật
 
 đường link: https://web2.ys.id.vn/
 
-###Kết quả đạt được bài 1
+### Kết quả đạt được bài 1
 
 1. Qua quá trình thực hiện bài tập lớn, em đã hoàn thành các nội dung chính sau:
 
@@ -633,13 +633,207 @@ return msg;
 
 * Cấu hình Nginx Reverse Proxy cho API
 
+cấu hình nginx.conf
+
+server {
+  
+	listen 80;
+    
+	server_name web1.ys.id.vn;
+   
+	root /usr/share/nginx/html;
+   
+	location / {
+     
+		try_files /index1.html =404;
+   
+	}
+
+}
+
+server {
+  
+	listen 80;
+   
+	server_name web2.ys.id.vn;
+   
+	root /usr/share/nginx/html;
+   
+	location / {
+   
+		try_files /index2.html =404;
+   
+	}
+
+}
+
+server {
+
+	listen 80;
+
+	server_name thuvien.ys.id.vn;
+ 
+	root /usr/share/nginx/html;
+
+index index.html;
+   
+	# ==============================
+  
+	# WEBSITE
+  
+	# ==============================
+  
+	location / {
+   
+		try_files $uri $uri/ /index.html;
+  
+	}
+   
+	# ==============================
+  
+	# NODE-RED API
+  
+	# ==============================
+  
+	location /api/ {
+  
+		proxy_pass http://nodered:1880/api/;
+   
+		proxy_http_version 1.1;
+   
+		proxy_set_header Host $host;
+   
+		proxy_set_header X-Real-IP $remote_addr;
+    
+		proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
 + Đây là bước kết nối Frontend với Backend.
 
 khối location xử lý đường dẫn /api/bai2 và chỉ thị proxy_pass
 
 <img width="1920" height="1080" alt="Ảnh chụp màn hình 2026-12-01 002527" src="https://github.com/user-attachments/assets/05f119a5-56c8-4ede-bf87-50bed8e8d1b4" />
 
+* Thiết kế giao diện thư viện 
+
+- Tạo file html
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Thư viện YS</title>
+
+    <link rel="stylesheet"
+          href="style.css">
+
+</head>
+
+
+<body>
+
+    <!-- HEADER -->
+
+    <header>
+
+        <div class="container">
+
+            <div class="logo">
+                📚 Thư viện TNUT
+            </div>
+
+            <div class="subtitle">
+                Hệ thống tra cứu sinh viên
+            </div>
+
+        </div>
+
+    </header>
+	 <!-- MAIN -->
+
+    <main class="container">
+
+        <section class="hero">
+
+            <h1>
+                Quản lý mượn sách
+            </h1>
+
+            <p>
+                Tra cứu thông tin sinh viên và tiền phạt
+            </p>
+
+        </section>
+
+
+        <!-- SEARCH -->
+
+        <section class="search-box">
+
+            <input
+                type="text"
+                id="keyword"
+                placeholder="Nhập tên hoặc MSSV..."
+            >
+
+            <button onclick="searchStudent()">
+                🔍 Tìm kiếm
+            </button>
+
+        </section>
+
+
+        <!-- STATUS -->
+		
+        <div id="message">
+            Đang tải dữ liệu...
+        </div>
+
+
+        <!-- DATA -->
+
+        <section id="studentList"
+                 class="student-list">
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <p>
+            © 2026 Thư viện TNUT
+        </p>
+
+    </footer>
+
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
+
+xây tuyến cho web thư viện
+
+<img width="1920" height="1080" alt="Ảnh chụp màn hình 2026-12-01 001439" src="https://github.com/user-attachments/assets/8d5840fb-c1ff-4b8a-b3c1-596613401471" />
+
+Chạy web thư viện
+
 + Chúng ta sẽ sử dụng tên miền: thuvien.ys.id.vn
+
++ Link: https://thuvien.ys.id.vn/
 
 Mục tiêu:
 
@@ -661,4 +855,31 @@ Frontend sau khi tải dữ liệu
 
 <img width="1920" height="1080" alt="Ảnh chụp màn hình 2026-12-01 004106" src="https://github.com/user-attachments/assets/dacb1108-0df7-4cae-a077-867297de8064" />
 
+### TỔNG KẾT VÀ BÀI HỌC KINH NGHIỆM
+1. Kết quả đạt được
 
+Qua quá trình thực hiện, em đã:
+
+- Xây dựng Backend API bằng Node-RED.
+
+- Thiết kế thuật toán xử lý dữ liệu bằng JavaScript.
+
+- Cấu hình Nginx Reverse Proxy để kết nối Frontend và Backend.
+
+- Xây dựng giao diện website Flower Shop bằng HTML, CSS, JavaScript.
+
+- Sử dụng Fetch API để trao đổi dữ liệu JSON.
+
+- Tích hợp tên miền và HTTPS thông qua Cloudflare Tunnel.
+
+2. Những khó khăn và cách khắc phục
+
+- Cloudflare Tunnel lỗi: Kiểm tra token, cấu hình Tunnel và kết nối mạng Docker.
+
+- Nginx không phản hồi HTTP: Kiểm tra trạng thái container, cấu hình bằng nginx -t và xem nhật ký bằng docker compose logs.
+
+- Frontend không nhận dữ liệu: Kiểm tra đường dẫn API, Node-RED và yêu cầu Fetch API trên Developer Tools.
+
+3. Bài học kinh nghiệm
+
+Qua bài tập, em hiểu rõ hơn về kiến trúc Client – Server, cách xây dựng RESTful API, sử dụng Fetch API và cấu hình Nginx Reverse Proxy. Đồng thời, em nâng cao kỹ năng quản lý Docker, kiểm tra lỗi và tích hợp các dịch vụ.
